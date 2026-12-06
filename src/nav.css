@@ -1,0 +1,75 @@
+/* =========================================================
+   Mobile bottom navigation — exact replicas of the two
+   reference designs. Shown only on phones, only under the
+   Arellucent / Arelystic skins. Uses fixed literal colors
+   from the designs (these skins have a fixed palette).
+   ========================================================= */
+.mnav { display: none; }
+.mnav ul { list-style: none; margin: 0; padding: 0; }
+.mnav li { list-style: none; }
+.mnav a { text-decoration: none; -webkit-tap-highlight-color: transparent; }
+.mnav i { display: block; line-height: 1; }
+.mnav-item { display: flex; flex-direction: column; align-items: center; color: rgba(255,255,255,.4); }
+.mnav-list { display: flex; justify-content: space-between; align-items: center; position: relative; }
+.mnav-fab { display: flex; align-items: center; justify-content: center; color: #fff; border-radius: 50%; }
+.mnav-fab-reg { display: none; }
+
+@media (max-width: 720px) {
+  [data-skin="arellucent"] .mnav,
+  [data-skin="arelystic"] .mnav { display: block; position: fixed; z-index: 60; }
+}
+
+/* ---------------- Arellucent (floating glass pill) ---------------- */
+[data-skin="arellucent"] .mnav { left: 16px; right: 16px; bottom: calc(24px + env(safe-area-inset-bottom, 0px)); }
+[data-skin="arellucent"] .mnav-bar {
+  background: rgba(10, 2, 4, .8);
+  -webkit-backdrop-filter: blur(64px); backdrop-filter: blur(64px);
+  border: 1px solid rgba(255,255,255,.1);
+  border-radius: 24px;
+  padding: 16px 24px;
+  box-shadow: 0 20px 40px rgba(0,0,0,.8);
+}
+[data-skin="arellucent"] .mnav-item { gap: 6px; transition: all .3s cubic-bezier(.16, 1, .3, 1); }
+[data-skin="arellucent"] .mnav-item i { font-size: 26px; }
+[data-skin="arellucent"] .mnav-item span { font-size: 9px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
+[data-skin="arellucent"] .mnav-item:hover { color: rgba(255,255,255,.9); }
+[data-skin="arellucent"] .mnav-item.active { color: #ff2a5f; transform: translateY(-4px); }
+[data-skin="arellucent"] .mnav-item.active i { filter: drop-shadow(0 0 15px rgba(255,42,95,.9)); }
+[data-skin="arellucent"] .mnav-fab-li { position: relative; top: -40px; margin: 0 8px; }
+[data-skin="arellucent"] .mnav-fab {
+  width: 64px; height: 64px;
+  background: linear-gradient(to bottom right, #ff2a5f, #ff7e67);
+  box-shadow: 0 10px 25px rgba(255,42,95,.5);
+  border: 6px solid #0a0204;
+  transition: transform .3s cubic-bezier(.16, 1, .3, 1);
+}
+[data-skin="arellucent"] .mnav-fab:hover { transform: scale(1.05); }
+[data-skin="arellucent"] .mnav-fab:active { transform: scale(.95); }
+[data-skin="arellucent"] .mnav-fab i { font-size: 24px; }
+
+/* ---------------- Arelystic (flat bar on the screen edge) ---------------- */
+[data-skin="arelystic"] .mnav { left: 0; right: 0; bottom: 0; }
+[data-skin="arelystic"] .mnav-bar {
+  background: rgba(255,255,255,.03);
+  -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px);
+  border-top: 1px solid rgba(255,255,255,.08);
+  border-radius: 16px 16px 0 0;
+  box-shadow: 0 8px 32px rgba(0,0,0,.4);
+  padding: 12px 24px calc(12px + env(safe-area-inset-bottom, 0px));
+}
+[data-skin="arelystic"] .mnav-item { gap: 4px; transition: color .15s ease; }
+[data-skin="arelystic"] .mnav-item i { font-size: 24px; }
+[data-skin="arelystic"] .mnav-item span { font-size: 10px; font-weight: 500; letter-spacing: .025em; }
+[data-skin="arelystic"] .mnav-item:hover { color: rgba(255,255,255,.8); }
+[data-skin="arelystic"] .mnav-item.active { color: #ff477e; }
+[data-skin="arelystic"] .mnav-item.active i { filter: drop-shadow(0 0 8px rgba(255,71,126,.8)); }
+[data-skin="arelystic"] .mnav-fab-li { position: relative; top: -24px; }
+[data-skin="arelystic"] .mnav-fab {
+  width: 56px; height: 56px;
+  background: linear-gradient(to bottom right, #ff477e, #ff7a98);
+  box-shadow: 0 0 20px rgba(255,71,126,.6);
+  border: 4px solid #0a0406;
+}
+[data-skin="arelystic"] .mnav-fab i { font-size: 24px; }
+[data-skin="arelystic"] .mnav-fab-bold { display: none; }
+[data-skin="arelystic"] .mnav-fab-reg { display: block; }
