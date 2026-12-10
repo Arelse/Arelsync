@@ -12,8 +12,9 @@ import AlbumDetail from './pages/AlbumDetail.jsx'
 import Settings from './pages/Settings.jsx'
 import WholeGallery from './pages/WholeGallery.jsx'
 import Recognizer from './pages/Recognizer.jsx'
+import Safe from './pages/Safe.jsx'
 
-const TITLES = { '/': 'Dashboard', '/albums': 'Albums', '/settings': 'Settings', '/gallery': 'Whole Gallery', '/recognizer': 'Recognizer' }
+const TITLES = { '/': 'Dashboard', '/albums': 'Albums', '/settings': 'Settings', '/gallery': 'Whole Gallery', '/recognizer': 'Recognizer', '/safe': 'Private Safe' }
 
 function Shell({ theme, setTheme, premium, setPremium, skin, setSkin }) {
   const [menuOpen, setMenuOpen] = useState(false)
@@ -35,6 +36,7 @@ function Shell({ theme, setTheme, premium, setPremium, skin, setSkin }) {
             <Route path="/albums/:id" element={<AlbumDetail />} />
             <Route path="/gallery" element={<WholeGallery />} />
             <Route path="/recognizer" element={<Recognizer />} />
+            <Route path="/safe" element={<Safe />} />
             <Route path="/settings" element={<Settings theme={theme} setTheme={setTheme} premium={premium} setPremium={setPremium} skin={skin} setSkin={setSkin} />} />
           </Routes>
         </div>
