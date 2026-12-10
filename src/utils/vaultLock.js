@@ -1,7 +1,5 @@
-// The Safe's lock. The secret is never stored — only a salted PBKDF2 hash.
-// A secret is a string: digits for a PIN, text for a password, and dot
-// numbers joined with "-" (e.g. "0-1-2-5") for a pattern.
 const KEY = 'arelse_vault_lock'
+const BKEY = 'arelse_vault_backup'
 const FAILS_KEY = 'arelse_vault_fails'
 const ITERATIONS = 120000
 
@@ -19,9 +17,18 @@ async function derive(secret, saltHex, iterations) {
   return toHex(bits)
 }
 
-export function getLockConfig() {
-  try { return JSON.parse(localStorage.getItem(KEY)) } catch { return null }
+function same(a, b) {
+  if (!a || !b || a.length !== b.length) return false
+  let diff = 0
+  for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i)
+  return diff === 0
 }
+
+function readJson(key) {
+  try { return JSON.parse(localStorage.getItem(key)) } catch { return null }
+}
+
+export function getLockConfig() { return readJson(KEY) }
 export function hasLock() {
   const c = getLockConfig()
   return Boolean(c && c.hash && c.salt && c.type)
@@ -37,21 +44,38 @@ export async function setLock(type, secret) {
 export async function verifyLock(secret) {
   const cfg = getLockConfig()
   if (!cfg) return false
-  const hash = await derive(secret, cfg.salt, cfg.iterations)
-  if (hash.length !== cfg.hash.length) return false
-  let diff = 0
-  for (let i = 0; i < hash.length; i++) diff |= hash.charCodeAt(i) ^ cfg.hash.charCodeAt(i)
-  return diff === 0
+  return same(await derive(secret, cfg.salt, cfg.iterations), cfg.hash)
+}
+
+export function hasBackup() {
+  const c = readJson(BKEY)
+  return Boolean(c && c.hash && c.salt)
+}
+
+export async function setBackup(secret) {
+  const salt = toHex(crypto.getRandomValues(new Uint8Array(16)))
+  const hash = await derive(secret, salt, ITERATIONS)
+  localStorage.setItem(BKEY, JSON.stringify({ salt, hash, iterations: ITERATIONS }))
+}
+
+export async function verifyBackup(secret) {
+  const cfg = readJson(BKEY)
+  if (!cfg) return false
+  return same(await derive(secret, cfg.salt, cfg.iterations), cfg.hash)
+}
+
+export function clearBackup() {
+  localStorage.removeItem(BKEY)
 }
 
 export function clearLock() {
   localStorage.removeItem(KEY)
+  localStorage.removeItem(BKEY)
   localStorage.removeItem(FAILS_KEY)
 }
 
-// ---- Wrong-attempt throttling: after 5 misses, wait 30s, then longer ----
 function readFails() {
-  try { return JSON.parse(localStorage.getItem(FAILS_KEY)) || { count: 0, until: 0 } } catch { return { count: 0, until: 0 } }
+  return readJson(FAILS_KEY) || { count: 0, until: 0 }
 }
 export function lockoutRemainingMs() {
   const f = readFails()
