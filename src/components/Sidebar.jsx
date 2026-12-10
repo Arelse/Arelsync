@@ -18,6 +18,7 @@ export default function Sidebar({ open }) {
       ))}
       <Link to="/gallery" className={cls(pathname === '/gallery')}>Whole Gallery</Link>
       <Link to="/recognizer" className={cls(pathname === '/recognizer')}>Recognizer</Link>
+      <Link to="/safe" className={cls(pathname === '/safe')}>Private Safe</Link>
       <Link to="/settings" className={cls(pathname === '/settings')}>Settings</Link>
     </aside>
   )
