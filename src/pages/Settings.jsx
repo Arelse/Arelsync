@@ -38,6 +38,13 @@ export default function Settings({ theme, setTheme, premium, setPremium, skin, s
 
   return (
     <div>
+            <h3>Private Safe</h3>
+      <div className="card" style={{ marginBottom: 20 }}>
+        <p style={{ marginTop: 0, color: 'var(--text-dim)', fontSize: '0.85rem' }}>
+          Photos and videos locked behind a PIN, password or pattern. Stored only on this phone.
+        </p>
+        <a href="#/safe" className="btn" style={{ display: 'inline-block', textDecoration: 'none' }}>Open Private Safe</a>
+      </div>
       <h3>UI Switch</h3>
       <div className="card" style={{ marginBottom: 20 }}>
         <p style={{ marginTop: 0, color: 'var(--text-dim)', fontSize: '0.85rem' }}>
