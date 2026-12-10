@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { removeOriginals } from '../utils/originals.js'
 import VaultGate, { ChangePassword, RecoverySettings } from '../components/VaultLock.jsx'
 import { Icon } from '../components/SafeIcons.jsx'
 import * as vdb from '../utils/vaultDb.js'
@@ -206,10 +207,11 @@ function SafeHome() {
   const pressEnd = () => { if (pressTimer.current) clearTimeout(pressTimer.current); pressTimer.current = null }
 
   // ---- Import ----
-  const importFiles = async (fileList) => {
+    const importFiles = async (fileList) => {
     const files = Array.from(fileList || [])
     if (!files.length) return
     const target = current && !current.system ? current.id : null
+    const imported = []
     let done = 0
     for (const file of files) {
       const k = kindOf(file)
@@ -223,11 +225,16 @@ function SafeHome() {
         size: file.size || 0, albumIds: target ? [target] : [], section: '', deletedAt: null,
         createdAt: Date.now(), takenAt: taken, modifiedAt: taken, thumb, duration,
       }, file)
+      imported.push(file)
     }
     setBusy('')
     await refresh()
+    if (imported.length && confirm(`Also remove ${imported.length} original${imported.length === 1 ? '' : 's'} from your gallery?\n\nAndroid will ask you to confirm.`)) {
+      const r = await removeOriginals(imported)
+      if (r.asked === 0) alert('No matching originals were found in your gallery, or access was not allowed.')
+    }
   }
-
+  
   // ---- Albums ----
   const createAlbum = async (name) => {
     const album = { id: newId('alb'), name, system: false }
