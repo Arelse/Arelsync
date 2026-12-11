@@ -29,7 +29,7 @@ function Shell({ theme, setTheme, premium, setPremium, skin, setSkin }) {
       <Sidebar open={menuOpen} />
       <div className="main">
         <Topbar onMenu={() => setMenuOpen(o => !o)} title={title} />
-        <div className="content">
+                <div className="content page-enter" key={location.pathname}>
           <Routes>
             <Route path="/" element={<Dashboard />} />
             <Route path="/albums" element={<Albums />} />
