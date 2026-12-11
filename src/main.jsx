@@ -8,6 +8,7 @@ import './index.css'
 import './extra.css'
 import './nav.css'
 import './safe.css'
+import './motion.css'
 
 ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>
