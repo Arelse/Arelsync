@@ -1,0 +1,11 @@
+[package]
+name = "arelsync-app"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+slint = "1.8"
+arelsync-core = { path = "../arelsync-core" }
+
+[build-dependencies]
+slint-build = "1.8"
