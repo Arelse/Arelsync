@@ -1,0 +1,68 @@
+:root {
+  --ease-ios: cubic-bezier(.32, .72, 0, 1);
+  --ease-out: cubic-bezier(.22, .61, .36, 1);
+}
+
+html, body {
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior: none;
+}
+body, button, label, .sx-full, .content {
+  -webkit-user-select: none;
+  user-select: none;
+}
+input, textarea { -webkit-user-select: text; user-select: text; }
+
+.content, .sx-full, .sx-sheet, .sx-viewer-body {
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+}
+
+button, a {
+  transition: transform .28s var(--ease-ios), opacity .2s var(--ease-out),
+    background-color .3s var(--ease-out), color .3s var(--ease-out), box-shadow .3s var(--ease-out);
+}
+button:active { transform: scale(.96); transition-duration: .12s; }
+button:disabled { transform: none; }
+
+body, .card, .topbar, .sidebar, .modal {
+  transition: background-color .45s var(--ease-out), color .45s var(--ease-out), border-color .45s var(--ease-out);
+}
+
+@keyframes page-in {
+  from { opacity: 0; transform: translate3d(18px, 0, 0); }
+  to { opacity: 1; transform: none; }
+}
+.page-enter { animation: page-in .42s var(--ease-ios) backwards; }
+
+@keyframes item-in {
+  from { opacity: 0; transform: translate3d(0, 12px, 0) scale(.985); }
+  to { opacity: 1; transform: none; }
+}
+.grid > *, .sx-grid > *, .sx-list > *, .sx-album-grid > *, .sx-album-list > *, .sx-item {
+  animation: item-in .45s var(--ease-ios) backwards;
+}
+
+@keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes sheet-up {
+  from { transform: translate3d(0, 100%, 0); }
+  to { transform: none; }
+}
+@keyframes pop-in {
+  from { opacity: 0; transform: scale(.92) translate3d(0, 10px, 0); }
+  to { opacity: 1; transform: none; }
+}
+
+.sx-overlay, .modal-overlay, .safe-overlay, .sx-viewer, .viewer-overlay, .vault-screen {
+  animation: fade-in .28s var(--ease-out) backwards;
+}
+.sx-sheet { animation: sheet-up .48s var(--ease-ios) backwards; }
+.modal, .safe-modal { animation: pop-in .4s var(--ease-ios) backwards; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    animation-delay: 0ms !important;
+    transition-duration: .01ms !important;
+  }
+}
