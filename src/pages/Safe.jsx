@@ -583,7 +583,7 @@ function SafeHome() {
         <Sheet onClose={() => setSheet(null)}>
           <h3 className="sx-sheet-title">Copy to album</h3>
           {customAlbums.length === 0 && <p className="sx-hint">Create an album first.</p>}
-          {customAlbums.map(a => <button key={a.id} className="sx-menu" onClick={() => copySelected(a.id)}>{a.name}</button>)}
+                    {customAlbums.map(a => <AlbumRow key={a.id} album={a} thumb={albumThumb(a)} count={countOf(a)} onClick={() => copySelected(a.id)} />)}
           <button className="sx-menu" onClick={() => setSheet(null)}>Cancel</button>
         </Sheet>
       )}
