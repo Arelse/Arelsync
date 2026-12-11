@@ -1,0 +1,62 @@
+component Key inherits Rectangle {
+    in property <string> label;
+    callback tapped();
+    height: 64px;
+    border-radius: 16px;
+    background: #ffffff1a;
+    Text {
+        text: root.label;
+        color: white;
+        font-size: 22px;
+        horizontal-alignment: center;
+        vertical-alignment: center;
+    }
+    TouchArea {
+        clicked => { root.tapped(); }
+    }
+}
+
+export component LockScreen inherits Window {
+    in-out property <string> pin;
+    in-out property <string> status;
+    callback digit(string);
+    callback delete-digit();
+    callback submit();
+
+    title: "Arelsync";
+    preferred-width: 380px;
+    preferred-height: 720px;
+    background: #1b1b1b;
+
+    VerticalLayout {
+        padding: 24px;
+        spacing: 14px;
+        Text { text: "Enter PIN"; color: white; font-size: 22px; horizontal-alignment: center; }
+        Text { text: root.status; color: #ff6b6b; horizontal-alignment: center; }
+        Text { text: root.pin; color: white; font-size: 28px; horizontal-alignment: center; }
+        HorizontalLayout {
+            spacing: 10px;
+            Key { label: "1"; tapped => { root.digit("1"); } }
+            Key { label: "2"; tapped => { root.digit("2"); } }
+            Key { label: "3"; tapped => { root.digit("3"); } }
+        }
+        HorizontalLayout {
+            spacing: 10px;
+            Key { label: "4"; tapped => { root.digit("4"); } }
+            Key { label: "5"; tapped => { root.digit("5"); } }
+            Key { label: "6"; tapped => { root.digit("6"); } }
+        }
+        HorizontalLayout {
+            spacing: 10px;
+            Key { label: "7"; tapped => { root.digit("7"); } }
+            Key { label: "8"; tapped => { root.digit("8"); } }
+            Key { label: "9"; tapped => { root.digit("9"); } }
+        }
+        HorizontalLayout {
+            spacing: 10px;
+            Key { label: "⌫"; tapped => { root.delete-digit(); } }
+            Key { label: "0"; tapped => { root.digit("0"); } }
+            Key { label: "✓"; tapped => { root.submit(); } }
+        }
+    }
+}
