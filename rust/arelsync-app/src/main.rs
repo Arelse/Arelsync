@@ -8,13 +8,43 @@ use std::{
     time::{SystemTime, UNIX_EPOCH},
 };
 
+const MIN_PIN: usize = 4;
+
+#[derive(PartialEq)]
+enum Step {
+    CreateFirst,
+    CreateConfirm,
+    Unlock,
+}
+
+struct State {
+    vault: Vault,
+    step: Step,
+    first: String,
+}
+
 fn now_secs() -> u64 {
     SystemTime::now().duration_since(UNIX_EPOCH).map(|d| d.as_secs()).unwrap_or(0)
 }
 
+fn show(ui: &LockScreen, step: &Step) {
+    let heading = match step {
+        Step::CreateFirst => "Create a PIN",
+        Step::CreateConfirm => "Confirm your PIN",
+        Step::Unlock => "Enter PIN",
+    };
+    ui.set_heading(heading.into());
+    ui.set_pin("".into());
+}
+
 fn main() -> Result<(), slint::PlatformError> {
     let ui = LockScreen::new()?;
-    let vault = Rc::new(RefCell::new(Vault::new()));
+    let state = Rc::new(RefCell::new(State {
+        vault: Vault::new(),
+        step: Step::CreateFirst,
+        first: String::new(),
+    }));
+    show(&ui, &Step::CreateFirst);
 
     let weak = ui.as_weak();
     ui.on_digit(move |d: SharedString| {
@@ -38,25 +68,44 @@ fn main() -> Result<(), slint::PlatformError> {
     });
 
     let weak = ui.as_weak();
-    let v = vault.clone();
+    let st = state.clone();
     ui.on_submit(move || {
         let Some(ui) = weak.upgrade() else { return };
         let pin = ui.get_pin().to_string();
-        if !v.borrow().is_set() {
-            ui.set_status("No Safe set up yet".into());
-            return;
-        }
-        let result = v.borrow_mut().unlock(&pin, now_secs());
-        match result {
-            Ok(()) => {
-                ui.set_pin("".into());
-                ui.set_status("Unlocked".into());
+        let mut s = st.borrow_mut();
+
+        match s.step {
+            Step::CreateFirst => {
+                if pin.len() < MIN_PIN {
+                    ui.set_status(format!("At least {MIN_PIN} digits").into());
+                    return;
+                }
+                s.first = pin;
+                s.step = Step::CreateConfirm;
+                show(&ui, &s.step);
             }
-            Err(LockError::WrongSecret) => {
-                ui.set_pin("".into());
-                ui.set_status("Wrong PIN".into());
+            Step::CreateConfirm => {
+                if pin != s.first {
+                    ui.set_status("PINs don't match, start again".into());
+                    s.step = Step::CreateFirst;
+                    s.first.clear();
+                    show(&ui, &s.step);
+                    return;
+                }
+                s.vault.set_primary(&pin);
+                s.first.clear();
+                s.step = Step::Unlock;
+                show(&ui, &s.step);
+                ui.set_status("Safe created".into());
             }
-            Err(e) => ui.set_status(format!("{e:?}").into()),
+            Step::Unlock => {
+                ui.set_pin("".into());
+                match s.vault.unlock(&pin, now_secs()) {
+                    Ok(()) => ui.set_status("Unlocked".into()),
+                    Err(LockError::WrongSecret) => ui.set_status("Wrong PIN".into()),
+                    Err(e) => ui.set_status(format!("{e:?}").into()),
+                }
+            }
         }
     });
 
