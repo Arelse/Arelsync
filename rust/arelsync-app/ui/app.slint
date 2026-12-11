@@ -19,6 +19,7 @@ component Key inherits Rectangle {
 export component LockScreen inherits Window {
     in-out property <string> pin;
     in-out property <string> status;
+    in-out property <string> heading: "Create a PIN";
     callback digit(string);
     callback delete-digit();
     callback submit();
@@ -31,7 +32,7 @@ export component LockScreen inherits Window {
     VerticalLayout {
         padding: 24px;
         spacing: 14px;
-        Text { text: "Enter PIN"; color: white; font-size: 22px; horizontal-alignment: center; }
+        Text { text: root.heading; color: white; font-size: 22px; horizontal-alignment: center; }
         Text { text: root.status; color: #ff6b6b; horizontal-alignment: center; }
         Text { text: root.pin; color: white; font-size: 28px; horizontal-alignment: center; }
         HorizontalLayout {
