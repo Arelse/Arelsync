@@ -97,7 +97,7 @@ function NameSheet({ title, initial = '', confirmLabel, onCancel, onSubmit }) {
       <form onSubmit={(e) => { e.preventDefault(); if (name.trim()) onSubmit(name.trim().slice(0, 40)) }}>
         <h3 className="sx-sheet-title">{title}</h3>
         <input className="sx-input" autoFocus value={name} onChange={e => setName(e.target.value)} maxLength={40} placeholder="Name" />
-        <div className="sx-row">
+      <div className="sx-foot">
           <button type="button" className="sx-btn ghost" onClick={onCancel}>Cancel</button>
           <button type="submit" className="sx-btn" disabled={!name.trim()}>{confirmLabel}</button>
         </div>
