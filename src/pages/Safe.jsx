@@ -575,7 +575,7 @@ function SafeHome() {
       {sheet === 'recovery' && <Sheet onClose={() => setSheet(null)}><RecoverySettings onClose={() => setSheet(null)} /></Sheet>}
 
       {sheet === 'move' && (
-        <MoveSheet current={current} customAlbums={customAlbums} sections={[...new Set(items.filter(i => !i.deletedAt && inAlbum(i, albumId)).map(i => i.section || ''))]}
+                <MoveSheet current={current} customAlbums={customAlbums} albumThumb={albumThumb} countOf={countOf}
           onClose={() => setSheet(null)} onApply={moveSelected} />
       )}
 
@@ -599,11 +599,22 @@ function SafeHome() {
 }
 
 // Move: to another custom album and/or into a section (grouping) inside this one.
-function MoveSheet({ current, customAlbums, sections, onClose, onApply }) {
+function AlbumRow({ album, thumb, count, onClick }) {
+  return (
+    <button className="sx-arow" onClick={onClick}>
+      <Thumb blob={thumb} kind="image" className="sx-arow-thumb" />
+      <span className="sx-arow-name">{album.name}</span>
+      <small>{count}</small>
+    </button>
+  )
+}
+
+function MoveSheet({ current, customAlbums, sections, albumThumb, countOf, onClose, onApply }) {
   const [section, setSection] = useState(null)
   const [newSection, setNewSection] = useState('')
+  const others = customAlbums.filter(a => !current || a.id !== current.id)
   return (
-    <Sheet onClose={onClose}>
+    <Sheet onClose={onClose} tall>
       <h3 className="sx-sheet-title">Move</h3>
       <p className="sx-hint">Into a section</p>
       <div className="sx-row wrap">
@@ -617,9 +628,9 @@ function MoveSheet({ current, customAlbums, sections, onClose, onApply }) {
         <button className="sx-btn" disabled={!newSection.trim()} onClick={() => setSection(newSection.trim())}>Use</button>
       </div>
       <button className="sx-btn wide" disabled={section === null} onClick={() => onApply({ section })}>Move here</button>
-      {customAlbums.filter(a => !current || a.id !== current.id).length > 0 && <p className="sx-hint">Or move to an album</p>}
-      {customAlbums.filter(a => !current || a.id !== current.id).map(a => (
-        <button key={a.id} className="sx-menu" onClick={() => onApply({ albumTarget: a.id })}>{a.name}</button>
+      {others.length > 0 && <p className="sx-hint">Or move to an album</p>}
+      {others.map(a => (
+        <AlbumRow key={a.id} album={a} thumb={albumThumb(a)} count={countOf(a)} onClick={() => onApply({ albumTarget: a.id })} />
       ))}
       <button className="sx-menu" onClick={onClose}>Cancel</button>
     </Sheet>
