@@ -38,6 +38,8 @@ fn show(ui: &LockScreen, step: &Step) {
 }
 
 fn main() -> Result<(), slint::PlatformError> {
+    arelsync_app::run()
+}
     let ui = LockScreen::new()?;
     let state = Rc::new(RefCell::new(State {
         vault: Vault::new(),
