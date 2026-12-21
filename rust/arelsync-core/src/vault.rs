@@ -76,6 +76,18 @@ impl ItemStore {
     pub fn delete(&self, id: &str) -> io::Result<()> {
         fs::remove_file(self.path(id)?)
     }
+
+    pub fn list(&self) -> io::Result<Vec<String>> {
+        let mut ids: Vec<String> = fs::read_dir(&self.dir)?
+            .filter_map(|e| e.ok())
+            .filter_map(|e| {
+                let name = e.file_name().into_string().ok()?;
+                name.strip_suffix(".bin").map(|s| s.to_string())
+            })
+            .collect();
+        ids.sort();
+        Ok(ids)
+    }
 }
 
 #[cfg(test)]
@@ -142,6 +154,17 @@ mod tests {
         let dir = tmp_dir("ids");
         let store = ItemStore::open(dir.clone()).unwrap();
         assert!(store.put(&master, "../evil", b"x").is_err());
+        let _ = fs::remove_dir_all(dir);
+    }
+
+    #[test]
+    fn list_returns_sorted_ids() {
+        let (_, master) = create("1234", None);
+        let dir = tmp_dir("list");
+        let store = ItemStore::open(dir.clone()).unwrap();
+        store.put(&master, "b_two", b"x").unwrap();
+        store.put(&master, "a_one", b"y").unwrap();
+        assert_eq!(store.list().unwrap(), vec!["a_one".to_string(), "b_two".to_string()]);
         let _ = fs::remove_dir_all(dir);
     }
 }
