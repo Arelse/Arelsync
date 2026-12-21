@@ -49,7 +49,6 @@ impl Key32 {
         &self.0
     }
 
-    // Output layout: nonce (12 bytes) || ciphertext || tag (16 bytes).
     pub fn seal(&self, plaintext: &[u8]) -> Vec<u8> {
         let cipher = Aes256Gcm::new(Key::<Aes256Gcm>::from_slice(&self.0));
         let mut nonce = [0u8; NONCE_LEN];
@@ -75,8 +74,6 @@ impl Key32 {
     }
 }
 
-// The master key encrypts the Safe's files. It is stored only wrapped
-// (encrypted) under keys derived from the primary and recovery passwords.
 pub fn wrap_master(master: &Key32, secret: &str, salt: &[u8], purpose: &str) -> Vec<u8> {
     Key32::derive(secret, salt, purpose).seal(master.as_bytes())
 }
