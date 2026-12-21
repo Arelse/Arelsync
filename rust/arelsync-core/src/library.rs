@@ -158,6 +158,12 @@ impl Library {
         }
     }
 
+        pub fn purge_album(&mut self, album: &str) {
+        for it in self.items.iter_mut() {
+            it.album_ids.retain(|a| a.as_str() != album);
+        }
+    }
+
     pub fn save(&self, master: &Key32, path: &Path) -> io::Result<()> {
         let json = serde_json::to_vec(self).map_err(|e| io::Error::new(io::ErrorKind::Other, e))?;
         let tmp = path.with_extension("tmp");
