@@ -3,9 +3,17 @@ name = "arelsync-app"
 version = "0.1.0"
 edition = "2021"
 
+[lib]
+name = "arelsync_app"
+crate-type = ["cdylib", "rlib"]
+
+[[bin]]
+name = "arelsync-app"
+path = "src/main.rs"
+
 [dependencies]
-slint = "1.8"
 arelsync-core = { path = "../arelsync-core" }
+slint = { version = "1.8", features = ["backend-android-activity-06"] }
 
 [build-dependencies]
 slint-build = "1.8"
