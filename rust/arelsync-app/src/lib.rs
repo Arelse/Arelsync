@@ -450,7 +450,20 @@ pub fn run(data_dir: PathBuf) -> Result<(), slint::PlatformError> {
 
     let weak = ui.as_weak();
     let st = state.clone();
-    ui.on_row_action(move |i: i32, action: i32| {
+    ui.on_delete_album(move || {
+        let Some(ui) = weak.upgrade() else { return };
+        let mut s = st.borrow_mut();
+        let Pick::Album(n) = s.pick else { return };
+        let Some((id, _)) = s.albums.get(n).cloned() else { return };
+        s.library.purge_album(&id);
+        s.albums.remove(n);
+        s.pick = Pick::All;
+        save_and_refresh(&ui, &mut s);
+    });
+
+    let weak = ui.as_weak();
+    let st = state.clone();
+    ui.on_row_action(move |i: i32, action: i32, text: SharedString| {
         let Some(ui) = weak.upgrade() else { return };
         let mut s = st.borrow_mut();
         let Some(id) = s.row_ids.get(i as usize).cloned() else { return };
@@ -486,6 +499,9 @@ pub fn run(data_dir: PathBuf) -> Result<(), slint::PlatformError> {
                         s.library.add_to_album(&id, &a);
                     }
                 }
+            }
+            3 => {
+                s.library.set_section(&id, &sanitize(&text, 40));
             }
             _ => {}
         }
