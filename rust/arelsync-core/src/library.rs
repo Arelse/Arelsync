@@ -316,5 +316,13 @@ mod tests {
         let master = Key32::random();
         let path = std::env::temp_dir().join(format!("arelsync_none_{}.bin", OsRng.next_u64()));
         assert!(Library::load(&master, &path).unwrap().items.is_empty());
+   }
+    
+    #[test]
+    fn purge_album_removes_membership_but_keeps_items() {
+        let mut lib = Library::default();
+        lib.add(item("a", Kind::Image, 1, 1, "", &["x"]));
+        lib.purge_album("x");
+        assert!(lib.view(Scope::Album("x"), None, SortKey::Taken, Dir::Asc).is_empty());
+        assert_eq!(ids(&lib.view(Scope::All, None, SortKey::Taken, Dir::Asc)), vec!["a"]);
     }
-}
