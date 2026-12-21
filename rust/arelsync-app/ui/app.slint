@@ -1,21 +1,32 @@
 import { LineEdit, Button, ScrollView } from "std-widgets";
 
+export struct ItemRow {
+    id: string,
+    name: string,
+    header: string,
+    meta: string,
+}
+
 component Key inherits Rectangle {
     in property <string> label;
     callback tapped();
     height: 64px;
     border-radius: 16px;
     background: #ffffff1a;
-    Text {
-        text: root.label;
-        color: white;
-        font-size: 22px;
-        horizontal-alignment: center;
-        vertical-alignment: center;
-    }
-    TouchArea {
-        clicked => { root.tapped(); }
-    }
+    Text { text: root.label; color: white; font-size: 22px; horizontal-alignment: center; vertical-alignment: center; }
+    TouchArea { clicked => { root.tapped(); } }
+}
+
+component Chip inherits Rectangle {
+    in property <string> label;
+    in property <bool> active;
+    callback tapped();
+    min-width: 64px;
+    height: 36px;
+    border-radius: 18px;
+    background: root.active ? #ffffff40 : #ffffff14;
+    Text { text: root.label; color: white; font-size: 14px; horizontal-alignment: center; vertical-alignment: center; }
+    TouchArea { clicked => { root.tapped(); } }
 }
 
 export component AppWindow inherits Window {
@@ -23,13 +34,24 @@ export component AppWindow inherits Window {
     in-out property <string> status;
     in-out property <string> heading: "Create a PIN";
     in-out property <bool> unlocked: false;
-    in property <[string]> items;
+    in-out property <[string]> album-names;
+    in-out property <[ItemRow]> rows;
+    in-out property <int> scope-index: -1;
+    in-out property <int> scope-mode: 0;
+    in-out property <int> kind-index: 0;
+    in-out property <int> sort-index: 0;
+    in-out property <bool> ascending: false;
     callback digit(string);
     callback delete-digit();
     callback submit();
     callback lock-safe();
+    callback select-scope(int);
+    callback set-kind(int);
+    callback set-sort(int);
+    callback toggle-dir();
     callback add-item(string);
-    callback remove-item(int);
+    callback add-album(string);
+    callback row-action(int, int);
 
     title: "Arelsync";
     preferred-width: 380px;
@@ -71,34 +93,87 @@ export component AppWindow inherits Window {
     }
 
     if root.unlocked : VerticalLayout {
-        width: root.width;
-        height: root.height;
-        padding: 20px;
-        spacing: 12px;
+        padding: 14px;
+        spacing: 10px;
         HorizontalLayout {
             Text { text: "Private Safe"; color: white; font-size: 22px; vertical-alignment: center; }
             Button { text: "Lock"; clicked => { root.lock-safe(); } }
         }
-        input := LineEdit { placeholder-text: "New item name"; }
+        HorizontalLayout {
+            spacing: 6px;
+            Chip { label: "All"; active: root.scope-index == -1; tapped => { root.select-scope(-1); } }
+            Chip { label: "Bin"; active: root.scope-index == -2; tapped => { root.select-scope(-2); } }
+            for name[i] in root.album-names : Chip {
+                label: name;
+                active: root.scope-index == i;
+                tapped => { root.select-scope(i); }
+            }
+        }
+        HorizontalLayout {
+            spacing: 6px;
+            Chip { label: "All types"; active: root.kind-index == 0; tapped => { root.set-kind(0); } }
+            Chip { label: "Pictures"; active: root.kind-index == 1; tapped => { root.set-kind(1); } }
+            Chip { label: "Videos"; active: root.kind-index == 2; tapped => { root.set-kind(2); } }
+        }
+        HorizontalLayout {
+            spacing: 6px;
+            Chip { label: "Date"; active: root.sort-index == 0; tapped => { root.set-sort(0); } }
+            Chip { label: "Modified"; active: root.sort-index == 1; tapped => { root.set-sort(1); } }
+            Chip { label: "Size"; active: root.sort-index == 2; tapped => { root.set-sort(2); } }
+            Chip { label: "Type"; active: root.sort-index == 3; tapped => { root.set-sort(3); } }
+            Chip { label: root.ascending ? "▲" : "▼"; active: false; tapped => { root.toggle-dir(); } }
+        }
+        item-input := LineEdit { placeholder-text: "New note name"; }
         Button {
             text: "Add";
+            enabled: root.scope-mode != 2;
             clicked => {
-                root.add-item(input.text);
-                input.text = "";
+                root.add-item(item-input.text);
+                item-input.text = "";
+            }
+        }
+        album-input := LineEdit { placeholder-text: "New album name"; }
+        Button {
+            text: "New album";
+            clicked => {
+                root.add-album(album-input.text);
+                album-input.text = "";
             }
         }
         Text { text: root.status; color: #ff6b6b; }
         ScrollView {
             VerticalLayout {
-                spacing: 8px;
-                for item[i] in root.items : Rectangle {
-                    height: 52px;
-                    border-radius: 12px;
-                    background: #ffffff1a;
-                    HorizontalLayout {
-                        padding: 12px;
-                        Text { text: item; color: white; vertical-alignment: center; }
-                        Button { text: "Delete"; clicked => { root.remove-item(i); } }
+                spacing: 6px;
+                for row[i] in root.rows : VerticalLayout {
+                    if row.header != "" : Text {
+                        text: row.header;
+                        color: #cccccc;
+                        font-size: 14px;
+                    }
+                    if row.header == "" : Rectangle {
+                        height: 56px;
+                        border-radius: 12px;
+                        background: #ffffff1a;
+                        HorizontalLayout {
+                            padding: 8px;
+                            spacing: 6px;
+                            VerticalLayout {
+                                Text { text: row.name; color: white; }
+                                Text { text: row.meta; color: #aaaaaa; font-size: 12px; }
+                            }
+                            Button {
+                                text: root.scope-mode == 2 ? "Restore" : "Trash";
+                                clicked => { root.row-action(i, 0); }
+                            }
+                            if root.scope-mode == 2 : Button {
+                                text: "Delete";
+                                clicked => { root.row-action(i, 1); }
+                            }
+                            if root.scope-mode == 1 : Button {
+                                text: "Album";
+                                clicked => { root.row-action(i, 2); }
+                            }
+                        }
                     }
                 }
             }
