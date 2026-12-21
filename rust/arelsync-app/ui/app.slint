@@ -51,7 +51,8 @@ export component AppWindow inherits Window {
     callback toggle-dir();
     callback add-item(string);
     callback add-album(string);
-    callback row-action(int, int);
+    callback delete-album();
+    callback row-action(int, int, string);
 
     title: "Arelsync";
     preferred-width: 380px;
@@ -132,12 +133,21 @@ export component AppWindow inherits Window {
                 item-input.text = "";
             }
         }
+        section-input := LineEdit { placeholder-text: "Section name (for Section button)"; }
         album-input := LineEdit { placeholder-text: "New album name"; }
-        Button {
-            text: "New album";
-            clicked => {
-                root.add-album(album-input.text);
-                album-input.text = "";
+        HorizontalLayout {
+            spacing: 6px;
+            Button {
+                text: "New album";
+                clicked => {
+                    root.add-album(album-input.text);
+                    album-input.text = "";
+                }
+            }
+            Button {
+                text: "Delete album";
+                enabled: root.scope-mode == 1;
+                clicked => { root.delete-album(); }
             }
         }
         Text { text: root.status; color: #ff6b6b; }
@@ -163,15 +173,19 @@ export component AppWindow inherits Window {
                             }
                             Button {
                                 text: root.scope-mode == 2 ? "Restore" : "Trash";
-                                clicked => { root.row-action(i, 0); }
+                                clicked => { root.row-action(i, 0, ""); }
                             }
                             if root.scope-mode == 2 : Button {
                                 text: "Delete";
-                                clicked => { root.row-action(i, 1); }
+                                clicked => { root.row-action(i, 1, ""); }
                             }
                             if root.scope-mode == 1 : Button {
                                 text: "Album";
-                                clicked => { root.row-action(i, 2); }
+                                clicked => { root.row-action(i, 2, ""); }
+                            }
+                            if root.scope-mode != 2 : Button {
+                                text: "Section";
+                                clicked => { root.row-action(i, 3, section-input.text); }
                             }
                         }
                     }
