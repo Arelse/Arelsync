@@ -187,4 +187,4 @@ mod tests {
         assert!(matches!(v.unlock("1234", 100), Err(LockError::TooManyAttempts { .. })));
         assert!(v.unlock("1234", 131).is_ok());
     }
-      }
+}
