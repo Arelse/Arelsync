@@ -1,3 +1,5 @@
+import { LineEdit, Button, ScrollView } from "std-widgets";
+
 component Key inherits Rectangle {
     in property <string> label;
     callback tapped();
@@ -16,20 +18,27 @@ component Key inherits Rectangle {
     }
 }
 
-export component LockScreen inherits Window {
+export component AppWindow inherits Window {
     in-out property <string> pin;
     in-out property <string> status;
     in-out property <string> heading: "Create a PIN";
+    in-out property <bool> unlocked: false;
+    in property <[string]> items;
     callback digit(string);
     callback delete-digit();
     callback submit();
+    callback lock-safe();
+    callback add-item(string);
+    callback remove-item(int);
 
     title: "Arelsync";
     preferred-width: 380px;
     preferred-height: 720px;
     background: #1b1b1b;
 
-    VerticalLayout {
+    if !root.unlocked : VerticalLayout {
+        width: root.width;
+        height: root.height;
         padding: 24px;
         spacing: 14px;
         Text { text: root.heading; color: white; font-size: 22px; horizontal-alignment: center; }
@@ -58,6 +67,41 @@ export component LockScreen inherits Window {
             Key { label: "⌫"; tapped => { root.delete-digit(); } }
             Key { label: "0"; tapped => { root.digit("0"); } }
             Key { label: "✓"; tapped => { root.submit(); } }
+        }
+    }
+
+    if root.unlocked : VerticalLayout {
+        width: root.width;
+        height: root.height;
+        padding: 20px;
+        spacing: 12px;
+        HorizontalLayout {
+            Text { text: "Private Safe"; color: white; font-size: 22px; vertical-alignment: center; }
+            Button { text: "Lock"; clicked => { root.lock-safe(); } }
+        }
+        input := LineEdit { placeholder-text: "New item name"; }
+        Button {
+            text: "Add";
+            clicked => {
+                root.add-item(input.text);
+                input.text = "";
+            }
+        }
+        Text { text: root.status; color: #ff6b6b; }
+        ScrollView {
+            VerticalLayout {
+                spacing: 8px;
+                for item[i] in root.items : Rectangle {
+                    height: 52px;
+                    border-radius: 12px;
+                    background: #ffffff1a;
+                    HorizontalLayout {
+                        padding: 12px;
+                        Text { text: item; color: white; vertical-alignment: center; }
+                        Button { text: "Delete"; clicked => { root.remove-item(i); } }
+                    }
+                }
+            }
         }
     }
 }
