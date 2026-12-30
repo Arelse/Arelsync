@@ -227,7 +227,7 @@ export component AppWindow inherits Window {
         }
         Text { text: root.status; color: #ff6b6b; }
         Flickable {
-            viewport-height: list.preferred-height;
+            content-height: list.preferred-height;
             list := VerticalLayout {
                 spacing: 6px;
                 for row[i] in root.rows : VerticalLayout {
